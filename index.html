@@ -178,6 +178,7 @@
         <div class="grid-2col">
             <div class="form-row"><label>Sender Name</label><input type="text" id="sysSenderName" placeholder="Your full name or company"></div>
             <div class="form-row"><label>Sender IC / Reg No.</label><input type="text" id="sysSenderIC" placeholder="IC or registration number"></div>
+            <div class="form-row"><label>Sender Phone</label><input type="text" id="sysSenderPhone" placeholder="Phone number"></div>
             <div class="form-row"><label>Bank Name</label><input type="text" id="sysBankName" placeholder="e.g. CIMB, Maybank"></div>
             <div class="form-row"><label>Bank Account No.</label><input type="text" id="sysBankAcc" placeholder="Your account number"></div>
             <div class="form-row"><label>Invoice Date</label><input type="date" id="sysInvDate"></div>
@@ -250,7 +251,6 @@
             Grand Total: RM <span id="officialGrandTotal">0.00</span>
         </div>
 
-        <!-- Payment to moved above From -->
         <div class="bank-details">
             <div><strong>Payment to:</strong></div>
             <div>Bank: <span id="offBankName">________________</span></div>
@@ -261,6 +261,7 @@
             <div><strong>From:</strong></div>
             <div><span id="invSenderName">________________</span></div>
             <div>IC/Reg: <span id="invSenderIC">________________</span></div>
+            <div>Phone: <span id="invSenderPhone">________________</span></div>
         </div>
 
         <div class="footer">
@@ -351,6 +352,7 @@
             // 1. Populate the official invoice template with current form data
             document.getElementById('invSenderName').textContent = document.getElementById('sysSenderName').value || '________________';
             document.getElementById('invSenderIC').textContent = document.getElementById('sysSenderIC').value || '________________';
+            document.getElementById('invSenderPhone').textContent = document.getElementById('sysSenderPhone').value || '________________';
             document.getElementById('invDate').textContent = document.getElementById('sysInvDate').value || '________________';
             document.getElementById('invNo').textContent = document.getElementById('sysInvNo').value || '________________';
             document.getElementById('offBankName').textContent = document.getElementById('sysBankName').value || '________________';
