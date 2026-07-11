@@ -108,10 +108,6 @@
             font-size: 24px;
             color: #1a3a5c;
         }
-        #officialInvoice .header p {
-            margin: 3px 0;
-            font-size: 14px;
-        }
         #officialInvoice .info-section {
             display: flex;
             justify-content: space-between;
@@ -150,6 +146,13 @@
             margin-top: 10px;
             font-size: 16px;
         }
+        #officialInvoice .from-section {
+            margin-top: 25px;
+            font-size: 14px;
+        }
+        #officialInvoice .from-section div {
+            margin-bottom: 4px;
+        }
         #officialInvoice .bank-details {
             margin-top: 20px;
             font-size: 14px;
@@ -183,7 +186,8 @@
 
         <div class="company-block">
             <strong>Invoice to:</strong> Sina Star Transport, Puchong, Selangor<br>
-            <strong>Attn:</strong> Mr Leong &nbsp;|&nbsp; Tel: 0122336290
+            <strong>Attn:</strong> Mr Leong &nbsp;|&nbsp; Tel: 0122336290<br>
+            <strong>Email:</strong> sstransport688@gmail.com
         </div>
 
         <h4>Items</h4>
@@ -216,18 +220,16 @@
 
         <div class="info-section">
             <div class="info-left">
-                <div><strong>From:</strong></div>
-                <div><span id="invSenderName">________________</span></div>
-                <div>IC/Reg: <span id="invSenderIC">________________</span></div>
-                <div><strong>Date:</strong> <span id="invDate">________________</span></div>
-                <div><strong>Invoice No:</strong> <span id="invNo">________________</span></div>
-            </div>
-            <div class="info-right">
                 <div><strong>To:</strong></div>
                 <div><strong>Sina Star Transport</strong></div>
                 <div>Puchong, Selangor</div>
                 <div>Attn: Mr Leong</div>
                 <div>Tel: 0122336290</div>
+                <div>Email: sstransport688@gmail.com</div>
+            </div>
+            <div class="info-right">
+                <div><strong>Date:</strong> <span id="invDate">________________</span></div>
+                <div><strong>Invoice No:</strong> <span id="invNo">________________</span></div>
             </div>
         </div>
 
@@ -246,6 +248,12 @@
 
         <div class="totals">
             Grand Total: RM <span id="officialGrandTotal">0.00</span>
+        </div>
+
+        <div class="from-section">
+            <div><strong>From:</strong></div>
+            <div><span id="invSenderName">________________</span></div>
+            <div>IC/Reg: <span id="invSenderIC">________________</span></div>
         </div>
 
         <div class="bank-details">
