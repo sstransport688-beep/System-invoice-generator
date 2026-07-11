@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Invoice Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; }
+        .form-row { margin-bottom: 10px; }
+        label { display: block; font-weight: bold; margin-bottom: 4px; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th, td { border: 1px solid #ccc; padding: 6px; text-align: left; }
+        th { background: #f0f0f0; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; border-radius: 4px; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .grand-total { text-align: right; font-size: 1.2em; font-weight: bold; margin-top: 15px; }
+        .footer-note { text-align: center; color: #666; font-style: italic; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <h3>🧾 System Invoice Generator</h3>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-row"><label>Sender Name</label><input type="text" id="sysSenderName"></div>
+        <div class="form-row"><label>Sender IC</label><input type="text" id="sysSenderIC"></div>
+        <div class="form-row"><label>Bank Name</label><input type="text" id="sysBankName"></div>
+        <div class="form-row"><label>Bank Account No.</label><input type="text" id="sysBankAcc"></div>
+        <div class="form-row"><label>Invoice Date</label><input type="date" id="sysInvDate"></div>
+        <div class="form-row"><label>Invoice No.</label><input type="text" id="sysInvNo" placeholder="INVddmmyyyy-001"></div>
+    </div>
+
+    <div style="background: #f8f9fa; padding: 10px; border-radius: 6px; margin: 15px 0;">
+        <strong>Company:</strong> Sina Star Transport, Puchong, Selangor<br>
+        <strong>Attn:</strong> Mr Leong | Tel: 0122336290
+    </div>
+
+    <h4>Items</h4>
+    <table id="sysItemsTable">
+        <thead>
+            <tr>
+                <th style="width:60px;">No.</th>
+                <th>Description</th>
+                <th style="width:80px;">Qty</th>
+                <th style="width:120px;">Unit Price (RM)</th>
+                <th style="width:120px;">Total (RM)</th>
+                <th style="width:40px;"></th>
+            </tr>
+        </thead>
+        <tbody id="sysItemsBody"></tbody>
+    </table>
+    <button onclick="addSysItemRow()">+ Add Item</button>
+
+    <div class="grand-total">Grand Total: RM <span id="sysGrandTotal">0.00</span></div>
+    <div class="footer-note">System auto-generated, no signature required</div>
+
+    <button id="exportBtn" onclick="exportPDF()">📄 Export PDF</button>
+
+    <script>
+        function getSysInvoiceDateKey() {
+            const now = new Date();
+            const d = String(now.getDate()).padStart(2,'0');
+            const m = String(now.getMonth()+1).padStart(2,'0');
+            const y = now.getFullYear();
+            return `${d}${m}${y}`;
+        }
+
+        function getStoredInvoiceCounter() {
+            const today = getSysInvoiceDateKey();
+            const storedDate = localStorage.getItem('sysInvoiceDate');
+            const storedCounter = localStorage.getItem('sysInvoiceCounter');
+            if (storedDate !== today) {
+                localStorage.setItem('sysInvoiceDate', today);
+                localStorage.setItem('sysInvoiceCounter', '1');
+                return 1;
+            }
+            return storedCounter ? parseInt(storedCounter) : 1;
+        }
+
+        function incrementAndGetInvoiceCounter() {
+            const today = getSysInvoiceDateKey();
+            let counter = getStoredInvoiceCounter();
+            counter++;
+            localStorage.setItem('sysInvoiceDate', today);
+            localStorage.setItem('sysInvoiceCounter', String(counter));
+            return counter;
+        }
+
+        function generateSysInvoiceNo(serial) {
+            const now = new Date();
+            const d = String(now.getDate()).padStart(2,'0');
+            const m = String(now.getMonth()+1).padStart(2,'0');
+            const y = now.getFullYear();
+            return `INV${d}${m}${y}-${String(serial).padStart(3,'0')}`;
+        }
+
+        function addSysItemRow(desc = '', qty = 1, price = 0) {
+            const tbody = document.getElementById('sysItemsBody');
+            const rowIndex = tbody.children.length + 1;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="text-align:center;">${rowIndex}</td>
+                <td><input type="text" class="sys-desc" value="${desc}" placeholder="Description" style="width:100%; border:none;"></td>
+                <td><input type="number" class="sys-qty" value="${qty}" min="1" step="1" style="width:100%; border:none; text-align:center;" onchange="updateTotal()"></td>
+                <td><input type="number" class="sys-price" value="${price}" min="0" step="0.01" style="width:100%; border:none;" onchange="updateTotal()"></td>
+                <td style="text-align:right; font-weight:bold;" class="sys-row-total">0.00</td>
+                <td><button style="background:#dc3545; color:white; border:none; padding:2px 8px;" onclick="this.closest('tr').remove(); renumberItems(); updateTotal();">✕</button></td>
+            `;
+            tbody.appendChild(tr);
+            updateTotal();
+            renumberItems();
+        }
+
+        function renumberItems() {
+            const rows = document.querySelectorAll('#sysItemsBody tr');
+            rows.forEach((row, idx) => row.cells[0].textContent = idx + 1);
+        }
+
+        function updateTotal() {
+            let grand = 0;
+            document.querySelectorAll('#sysItemsBody tr').forEach(row => {
+                const qty = parseFloat(row.querySelector('.sys-qty')?.value) || 0;
+                const price = parseFloat(row.querySelector('.sys-price')?.value) || 0;
+                const total = qty * price;
+                row.querySelector('.sys-row-total').textContent = total.toFixed(2);
+                grand += total;
+            });
+            document.getElementById('sysGrandTotal').textContent = grand.toFixed(2);
+        }
+
+        function exportPDF() {
+            const panel = document.body;
+            const exportBtn = document.getElementById('exportBtn');
+            exportBtn.disabled = true;
+            exportBtn.textContent = '⏳ Generating...';
+
+            const opt = {
+                margin: [0.5, 0.5, 0.5, 0.5],
+                filename: `SystemInvoice_${document.getElementById('sysInvNo').value || 'untitled'}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    onclone: function(clonedDoc) {
+                        const cloneBody = clonedDoc.body || clonedDoc.documentElement;
+                        cloneBody.querySelectorAll('input').forEach(input => {
+                            const span = clonedDoc.createElement('span');
+                            span.textContent = input.value || '';
+                            span.style.display = 'inline-block';
+                            span.style.width = '100%';
+                            span.style.padding = '4px';
+                            input.parentNode.replaceChild(span, input);
+                        });
+                        cloneBody.querySelectorAll('button').forEach(btn => btn.remove());
+                    }
+                },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+
+            html2pdf().set(opt).from(panel).save()
+                .then(() => {
+                    const nextSerial = incrementAndGetInvoiceCounter();
+                    document.getElementById('sysInvNo').value = generateSysInvoiceNo(nextSerial);
+                })
+                .catch(err => alert('PDF export failed'))
+                .finally(() => {
+                    exportBtn.disabled = false;
+                    exportBtn.textContent = '📄 Export PDF';
+                });
+        }
+
+        // Init
+        document.getElementById('sysInvDate').value = new Date().toISOString().split('T')[0];
+        const currentSerial = getStoredInvoiceCounter();
+        document.getElementById('sysInvNo').value = generateSysInvoiceNo(currentSerial);
+        addSysItemRow();
+    </script>
+</body>
+</html>
