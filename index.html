@@ -146,18 +146,18 @@
             margin-top: 10px;
             font-size: 16px;
         }
+        #officialInvoice .bank-details {
+            margin-top: 25px;
+            font-size: 14px;
+        }
+        #officialInvoice .bank-details div {
+            margin-bottom: 4px;
+        }
         #officialInvoice .from-section {
             margin-top: 25px;
             font-size: 14px;
         }
         #officialInvoice .from-section div {
-            margin-bottom: 4px;
-        }
-        #officialInvoice .bank-details {
-            margin-top: 20px;
-            font-size: 14px;
-        }
-        #officialInvoice .bank-details div {
             margin-bottom: 4px;
         }
         #officialInvoice .footer {
@@ -250,16 +250,17 @@
             Grand Total: RM <span id="officialGrandTotal">0.00</span>
         </div>
 
-        <div class="from-section">
-            <div><strong>From:</strong></div>
-            <div><span id="invSenderName">________________</span></div>
-            <div>IC/Reg: <span id="invSenderIC">________________</span></div>
-        </div>
-
+        <!-- Payment to moved above From -->
         <div class="bank-details">
             <div><strong>Payment to:</strong></div>
             <div>Bank: <span id="offBankName">________________</span></div>
             <div>Account No: <span id="offBankAcc">________________</span></div>
+        </div>
+
+        <div class="from-section">
+            <div><strong>From:</strong></div>
+            <div><span id="invSenderName">________________</span></div>
+            <div>IC/Reg: <span id="invSenderIC">________________</span></div>
         </div>
 
         <div class="footer">
