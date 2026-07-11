@@ -122,7 +122,7 @@
             width: 48%;
         }
         #officialInvoice .info-left div, #officialInvoice .info-right div {
-            margin-bottom: 5px;
+            margin-bottom: 6px;
         }
         #officialInvoice table.official-items {
             width: 100%;
@@ -173,16 +173,16 @@
         <h3>🧾 System Invoice Generator</h3>
 
         <div class="grid-2col">
-            <div class="form-row"><label>Sender Name</label><input type="text" id="sysSenderName" placeholder="Full name"></div>
-            <div class="form-row"><label>Sender IC</label><input type="text" id="sysSenderIC" placeholder="IC number"></div>
+            <div class="form-row"><label>Sender Name</label><input type="text" id="sysSenderName" placeholder="Your full name or company"></div>
+            <div class="form-row"><label>Sender IC / Reg No.</label><input type="text" id="sysSenderIC" placeholder="IC or registration number"></div>
             <div class="form-row"><label>Bank Name</label><input type="text" id="sysBankName" placeholder="e.g. CIMB, Maybank"></div>
-            <div class="form-row"><label>Bank Account No.</label><input type="text" id="sysBankAcc" placeholder="Account number"></div>
+            <div class="form-row"><label>Bank Account No.</label><input type="text" id="sysBankAcc" placeholder="Your account number"></div>
             <div class="form-row"><label>Invoice Date</label><input type="date" id="sysInvDate"></div>
             <div class="form-row"><label>Invoice No.</label><input type="text" id="sysInvNo" placeholder="INVddmmyyyy-001"></div>
         </div>
 
         <div class="company-block">
-            <strong>Company:</strong> Sina Star Transport, Puchong, Selangor<br>
+            <strong>Invoice to:</strong> Sina Star Transport, Puchong, Selangor<br>
             <strong>Attn:</strong> Mr Leong &nbsp;|&nbsp; Tel: 0122336290
         </div>
 
@@ -212,21 +212,22 @@
     <div id="officialInvoice">
         <div class="header">
             <h2>INVOICE</h2>
-            <p><strong>Sina Star Transport</strong></p>
-            <p>Puchong, Selangor</p>
         </div>
 
         <div class="info-section">
             <div class="info-left">
-                <div><strong>Bill To:</strong> <span id="invSenderName"></span></div>
-                <div><strong>IC:</strong> <span id="invSenderIC"></span></div>
-                <div><strong>Date:</strong> <span id="invDate"></span></div>
-                <div><strong>Invoice No:</strong> <span id="invNo"></span></div>
+                <div><strong>From:</strong></div>
+                <div><span id="invSenderName">________________</span></div>
+                <div>IC/Reg: <span id="invSenderIC">________________</span></div>
+                <div><strong>Date:</strong> <span id="invDate">________________</span></div>
+                <div><strong>Invoice No:</strong> <span id="invNo">________________</span></div>
             </div>
             <div class="info-right">
-                <div><strong>Bank:</strong> <span id="invBankName"></span></div>
-                <div><strong>Account No:</strong> <span id="invBankAcc"></span></div>
-                <div><strong>Attn:</strong> Mr Leong (0122336290)</div>
+                <div><strong>To:</strong></div>
+                <div><strong>Sina Star Transport</strong></div>
+                <div>Puchong, Selangor</div>
+                <div>Attn: Mr Leong</div>
+                <div>Tel: 0122336290</div>
             </div>
         </div>
 
@@ -248,9 +249,9 @@
         </div>
 
         <div class="bank-details">
-            <div><strong>Payment Info:</strong></div>
-            <div>Bank: <span id="offBankName"></span></div>
-            <div>Account No: <span id="offBankAcc"></span></div>
+            <div><strong>Payment to:</strong></div>
+            <div>Bank: <span id="offBankName">________________</span></div>
+            <div>Account No: <span id="offBankAcc">________________</span></div>
         </div>
 
         <div class="footer">
@@ -343,8 +344,6 @@
             document.getElementById('invSenderIC').textContent = document.getElementById('sysSenderIC').value || '________________';
             document.getElementById('invDate').textContent = document.getElementById('sysInvDate').value || '________________';
             document.getElementById('invNo').textContent = document.getElementById('sysInvNo').value || '________________';
-            document.getElementById('invBankName').textContent = document.getElementById('sysBankName').value || '________________';
-            document.getElementById('invBankAcc').textContent = document.getElementById('sysBankAcc').value || '________________';
             document.getElementById('offBankName').textContent = document.getElementById('sysBankName').value || '________________';
             document.getElementById('offBankAcc').textContent = document.getElementById('sysBankAcc').value || '________________';
 
