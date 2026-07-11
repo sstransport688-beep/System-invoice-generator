@@ -90,10 +90,9 @@
         /* Official Invoice Preview (hidden during editing) */
         #officialInvoice {
             display: none;        /* hidden until export */
-            width: 100%;
-            max-width: 800px;
+            width: 750px;         /* fixed width for A4 fitting */
             margin: 0 auto;
-            padding: 30px;
+            padding: 30px 25px;
             background: white;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             color: #333;
@@ -349,7 +348,7 @@
             exportBtn.disabled = true;
             exportBtn.textContent = '⏳ Generating...';
 
-            // 1. Populate the official invoice template with current form data
+            // Populate the official invoice template
             document.getElementById('invSenderName').textContent = document.getElementById('sysSenderName').value || '________________';
             document.getElementById('invSenderIC').textContent = document.getElementById('sysSenderIC').value || '________________';
             document.getElementById('invSenderPhone').textContent = document.getElementById('sysSenderPhone').value || '________________';
@@ -358,7 +357,7 @@
             document.getElementById('offBankName').textContent = document.getElementById('sysBankName').value || '________________';
             document.getElementById('offBankAcc').textContent = document.getElementById('sysBankAcc').value || '________________';
 
-            // 2. Build the items table in the official template
+            // Build items table
             const officialTbody = document.getElementById('officialItemsBody');
             officialTbody.innerHTML = '';
             let grandTotal = 0;
@@ -382,7 +381,7 @@
             });
             document.getElementById('officialGrandTotal').textContent = grandTotal.toFixed(2);
 
-            // 3. Make the official template visible and export
+            // Show template
             const officialDiv = document.getElementById('officialInvoice');
             officialDiv.style.display = 'block';
 
@@ -390,19 +389,23 @@
                 margin: [0.5, 0.5, 0.5, 0.5],
                 filename: `SystemInvoice_${document.getElementById('sysInvNo').value || 'untitled'}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, logging: false },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    width: officialDiv.offsetWidth,   // capture at its natural width
+                    height: officialDiv.offsetHeight
+                },
                 jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
                 pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
             };
 
             html2pdf().set(opt).from(officialDiv).save().then(() => {
-                // Increment invoice number after successful export
                 const nextSerial = incrementAndGetInvoiceCounter();
                 document.getElementById('sysInvNo').value = generateSysInvoiceNo(nextSerial);
             }).catch(err => {
                 alert('PDF export failed: ' + err);
             }).finally(() => {
-                // Hide the official template again
                 officialDiv.style.display = 'none';
                 exportBtn.disabled = false;
                 exportBtn.textContent = '📄 Export PDF';
@@ -420,7 +423,6 @@
                 const serial = getStoredInvoiceCounter();
                 invNoInput.value = generateSysInvoiceNo(serial);
             }
-            // Add first empty row
             addSysItemRow();
         });
     </script>
