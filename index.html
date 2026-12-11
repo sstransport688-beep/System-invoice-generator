@@ -6,105 +6,241 @@
     <title>System Invoice Generator</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
-        /* Editor form styles */
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            max-width: 800px;
-            margin: 20px auto;
-            padding: 0 20px;
+        * {
             box-sizing: border-box;
         }
-        .editor-panel {
-            background: #f9f9f9;
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2f6;
+            color: #222;
+            margin: 0;
             padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
         }
-        h3 { margin-top: 0; }
+
+        /* Responsive Split Layout: Stacked on mobile/tablet, side-by-side on wide screens */
+        .app-container {
+            max-width: 1460px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+        @media (min-width: 1220px) {
+            .app-container {
+                grid-template-columns: minmax(520px, 1fr) 730px;
+            }
+            .preview-panel {
+                position: sticky;
+                top: 20px;
+            }
+        }
+
+        /* Editor Panel */
+        .editor-panel, .preview-panel {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5e9ef;
+        }
+        .panel-header h3 {
+            margin: 0;
+            color: #1a3a5c;
+        }
+        .badge {
+            font-size: 12px;
+            background: #e6f0fa;
+            color: #1a3a5c;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
         .form-row {
             margin-bottom: 12px;
         }
         label {
             display: block;
             font-weight: 600;
+            font-size: 0.9em;
             margin-bottom: 4px;
+            color: #333;
         }
         input {
             width: 100%;
-            padding: 8px;
-            box-sizing: border-box;
+            padding: 8px 10px;
+            border: 1px solid #ccd4de;
+            border-radius: 5px;
+            font-size: 0.95em;
+            font-family: inherit;
+        }
+        input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.15);
         }
         .grid-2col {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px 20px;
+            gap: 10px 16px;
         }
+        @media (max-width: 600px) {
+            .grid-2col {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .company-block {
-            background: #fff;
-            padding: 12px;
-            border: 1px solid #ddd;
+            background: #f8fafc;
+            padding: 12px 14px;
+            border: 1px solid #dce3ec;
+            border-left: 4px solid #1a3a5c;
             border-radius: 6px;
             margin: 15px 0;
+            font-size: 0.92em;
+            line-height: 1.5;
         }
-        table {
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+        table.item-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
         }
-        th, td {
-            border: 1px solid #ccc;
+        table.item-table th, table.item-table td {
+            border: 1px solid #d0d7de;
             padding: 6px;
             text-align: left;
         }
-        th { background: #f0f0f0; }
-        .item-table input {
-            border: none;
-            width: 100%;
-            padding: 4px;
-            box-sizing: border-box;
-            font-size: 0.95em;
+        table.item-table th {
+            background: #f3f6f9;
+            font-size: 0.9em;
         }
+        .item-table input {
+            border: 1px solid transparent;
+            width: 100%;
+            padding: 5px 6px;
+            font-size: 0.95em;
+            background: transparent;
+        }
+        .item-table input:focus {
+            background: #fff;
+            border-color: #007bff;
+        }
+
         button {
-            padding: 10px 20px;
+            padding: 10px 18px;
             background: #007bff;
             color: white;
             border: none;
             cursor: pointer;
-            border-radius: 4px;
-            font-size: 1em;
+            border-radius: 5px;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: background 0.15s ease;
         }
-        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        button:hover:not(:disabled) {
+            background: #0062cc;
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background: #565e64;
+        }
+        .btn-success {
+            background: #198754;
+        }
+        .btn-success:hover:not(:disabled) {
+            background: #146c43;
+        }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.82em;
+        }
+        .btn-remove {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 4px 9px;
+            border-radius: 4px;
+        }
+        .btn-remove:hover {
+            background: #b02a37;
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
         .grand-total {
             text-align: right;
             font-size: 1.2em;
             font-weight: bold;
-            margin: 10px 0 5px;
+            margin: 12px 0 4px;
+            color: #1a3a5c;
         }
         .footer-note {
             text-align: center;
             color: #666;
             font-style: italic;
-            margin-bottom: 20px;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        .status-msg {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #198754;
+            font-weight: 600;
+            min-height: 20px;
         }
 
-        /* Official Invoice Preview (hidden during editing) */
+        /* Live Preview Wrapper */
+        .preview-scroll-box {
+            overflow-x: auto;
+            background: #dce2e8;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #c8d0d8;
+        }
+
+        /* Official Invoice Template (Visible in Live Preview & Exported to A4 PDF) */
         #officialInvoice {
-            display: none;        /* hidden until export */
-            width: 750px;         /* fixed width for A4 fitting */
+            width: 690px; /* Fits cleanly inside A4 (8.27in) with 0.4in margins */
             margin: 0 auto;
-            padding: 30px 25px;
-            background: white;
+            padding: 32px 28px;
+            background: #ffffff;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             color: #333;
-            box-sizing: border-box;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
         }
         #officialInvoice .header {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
+            border-bottom: 2px solid #1a3a5c;
+            padding-bottom: 10px;
         }
         #officialInvoice .header h2 {
-            margin: 0 0 5px;
+            margin: 0;
             font-size: 24px;
+            letter-spacing: 1px;
             color: #1a3a5c;
         }
         #officialInvoice .info-section {
@@ -116,8 +252,11 @@
         #officialInvoice .info-left, #officialInvoice .info-right {
             width: 48%;
         }
+        #officialInvoice .info-right {
+            text-align: right;
+        }
         #officialInvoice .info-left div, #officialInvoice .info-right div {
-            margin-bottom: 6px;
+            margin-bottom: 5px;
         }
         #officialInvoice table.official-items {
             width: 100%;
@@ -128,12 +267,13 @@
         #officialInvoice table.official-items th {
             background: #1a3a5c;
             color: white;
-            padding: 8px;
+            padding: 8px 10px;
             text-align: left;
         }
         #officialInvoice table.official-items td {
-            padding: 8px;
+            padding: 8px 10px;
             border: 1px solid #ddd;
+            word-break: break-word;
         }
         #officialInvoice table.official-items td:last-child,
         #officialInvoice table.official-items th:last-child {
@@ -142,8 +282,9 @@
         #officialInvoice .totals {
             text-align: right;
             font-weight: bold;
-            margin-top: 10px;
+            margin-top: 12px;
             font-size: 16px;
+            color: #1a3a5c;
         }
         #officialInvoice .bank-details {
             margin-top: 25px;
@@ -153,7 +294,7 @@
             margin-bottom: 4px;
         }
         #officialInvoice .from-section {
-            margin-top: 25px;
+            margin-top: 22px;
             font-size: 14px;
         }
         #officialInvoice .from-section div {
@@ -161,7 +302,9 @@
         }
         #officialInvoice .footer {
             text-align: center;
-            margin-top: 30px;
+            margin-top: 32px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
             font-style: italic;
             color: #666;
             font-size: 13px;
@@ -170,259 +313,514 @@
 </head>
 <body>
 
-    <!-- ========== EDITOR FORM ========== -->
-    <div class="editor-panel">
-        <h3>🧾 System Invoice Generator</h3>
-
-        <div class="grid-2col">
-            <div class="form-row"><label>Sender Name</label><input type="text" id="sysSenderName" placeholder="Your full name or company"></div>
-            <div class="form-row"><label>Sender IC / Reg No.</label><input type="text" id="sysSenderIC" placeholder="IC or registration number"></div>
-            <div class="form-row"><label>Sender Phone</label><input type="text" id="sysSenderPhone" placeholder="Phone number"></div>
-            <div class="form-row"><label>Bank Name</label><input type="text" id="sysBankName" placeholder="e.g. CIMB, Maybank"></div>
-            <div class="form-row"><label>Bank Account No.</label><input type="text" id="sysBankAcc" placeholder="Your account number"></div>
-            <div class="form-row"><label>Invoice Date</label><input type="date" id="sysInvDate"></div>
-            <div class="form-row"><label>Invoice No.</label><input type="text" id="sysInvNo" placeholder="INVddmmyyyy-001"></div>
-        </div>
-
-        <div class="company-block">
-            <strong>Invoice to:</strong> Sina Star Transport, Puchong, Selangor<br>
-            <strong>Attn:</strong> Mr Leong &nbsp;|&nbsp; Tel: 0122336290<br>
-            <strong>Email:</strong> sstransport688@gmail.com
-        </div>
-
-        <h4>Items</h4>
-        <table class="item-table" id="sysItemsTable">
-            <thead>
-                <tr>
-                    <th style="width:50px;">No.</th>
-                    <th>Description</th>
-                    <th style="width:70px;">Qty</th>
-                    <th style="width:110px;">Unit Price (RM)</th>
-                    <th style="width:110px;">Total (RM)</th>
-                    <th style="width:40px;"></th>
-                </tr>
-            </thead>
-            <tbody id="sysItemsBody"></tbody>
-        </table>
-        <button onclick="addSysItemRow()" style="margin-bottom:15px;">+ Add Item</button>
-
-        <div class="grand-total">Grand Total: RM <span id="sysGrandTotal">0.00</span></div>
-        <div class="footer-note">System auto-generated, no signature required</div>
-
-        <button id="exportBtn" onclick="exportPDF()">📄 Export PDF</button>
-    </div>
-
-    <!-- ========== OFFICIAL INVOICE TEMPLATE (hidden) ========== -->
-    <div id="officialInvoice">
-        <div class="header">
-            <h2>INVOICE</h2>
-        </div>
-
-        <div class="info-section">
-            <div class="info-left">
-                <div><strong>To:</strong></div>
-                <div><strong>Sina Star Transport</strong></div>
-                <div>Puchong, Selangor</div>
-                <div>Attn: Mr Leong</div>
-                <div>Tel: 0122336290</div>
-                <div>Email: sstransport688@gmail.com</div>
+    <div class="app-container">
+        <!-- ========== EDITOR FORM ========== -->
+        <div class="editor-panel">
+            <div class="panel-header">
+                <h3>🧾 System Invoice Generator</h3>
+                <button type="button" class="btn-secondary btn-sm" onclick="clearSavedSender()" title="Clear saved sender profile">Reset Sender Info</button>
             </div>
-            <div class="info-right">
-                <div><strong>Date:</strong> <span id="invDate">________________</span></div>
-                <div><strong>Invoice No:</strong> <span id="invNo">________________</span></div>
+
+            <div class="grid-2col">
+                <div class="form-row">
+                    <label for="sysSenderName">Sender Name</label>
+                    <input type="text" id="sysSenderName" placeholder="Your full name or company">
+                </div>
+                <div class="form-row">
+                    <label for="sysSenderIC">Sender IC / Reg No.</label>
+                    <input type="text" id="sysSenderIC" placeholder="IC or registration number">
+                </div>
+                <div class="form-row">
+                    <label for="sysSenderPhone">Sender Phone</label>
+                    <input type="text" id="sysSenderPhone" placeholder="Phone number">
+                </div>
+                <div class="form-row">
+                    <label for="sysBankName">Bank Name</label>
+                    <input type="text" id="sysBankName" placeholder="e.g. CIMB, Maybank">
+                </div>
+                <div class="form-row">
+                    <label for="sysBankAcc">Bank Account No.</label>
+                    <input type="text" id="sysBankAcc" placeholder="Your account number">
+                </div>
+                <div class="form-row">
+                    <label for="sysInvDate">Invoice Date</label>
+                    <input type="date" id="sysInvDate">
+                </div>
+                <div class="form-row">
+                    <label for="sysInvNo">Invoice No.</label>
+                    <input type="text" id="sysInvNo" placeholder="INVddmmyyyy-001">
+                </div>
             </div>
+
+            <div class="company-block">
+                <strong>Invoice to:</strong> Sina Star Transport, Puchong, Selangor<br>
+                <strong>Attn:</strong> Mr Leong &nbsp;|&nbsp; <strong>Tel:</strong> 0122336290<br>
+                <strong>Email:</strong> sstransport688@gmail.com
+            </div>
+
+            <h4>Items</h4>
+            <div class="table-responsive">
+                <table class="item-table" id="sysItemsTable">
+                    <thead>
+                        <tr>
+                            <th style="width:45px; text-align:center;">No.</th>
+                            <th>Description</th>
+                            <th style="width:75px; text-align:center;">Qty</th>
+                            <th style="width:115px;">Unit Price (RM)</th>
+                            <th style="width:110px; text-align:right;">Total (RM)</th>
+                            <th style="width:42px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="sysItemsBody"></tbody>
+                </table>
+            </div>
+            <button type="button" onclick="addSysItemRow()">+ Add Item</button>
+
+            <div class="grand-total">Grand Total: RM <span id="sysGrandTotal">0.00</span></div>
+            <div class="footer-note">System auto-generated, no signature required</div>
+
+            <div class="action-bar">
+                <button type="button" class="btn-secondary" onclick="scrollToPreview()">👁️ Preview Invoice</button>
+                <button type="button" class="btn-success" id="exportBtn" onclick="exportPDF()">📄 Export PDF</button>
+            </div>
+            <div class="status-msg" id="statusMsg"></div>
         </div>
 
-        <table class="official-items">
-            <thead>
-                <tr>
-                    <th style="width:50px;">No.</th>
-                    <th>Description</th>
-                    <th style="width:70px;">Qty</th>
-                    <th style="width:100px;">Unit Price (RM)</th>
-                    <th style="width:110px;">Total (RM)</th>
-                </tr>
-            </thead>
-            <tbody id="officialItemsBody"></tbody>
-        </table>
+        <!-- ========== LIVE INVOICE PREVIEW ========== -->
+        <div class="preview-panel" id="previewPanel">
+            <div class="panel-header">
+                <h3>👁️ Live Invoice Preview</h3>
+                <span class="badge">A4 Print Layout</span>
+            </div>
 
-        <div class="totals">
-            Grand Total: RM <span id="officialGrandTotal">0.00</span>
-        </div>
+            <div class="preview-scroll-box">
+                <div id="officialInvoice">
+                    <div class="header">
+                        <h2>INVOICE</h2>
+                    </div>
 
-        <div class="bank-details">
-            <div><strong>Payment to:</strong></div>
-            <div>Bank: <span id="offBankName">________________</span></div>
-            <div>Account No: <span id="offBankAcc">________________</span></div>
-        </div>
+                    <div class="info-section">
+                        <div class="info-left">
+                            <div><strong>To:</strong></div>
+                            <div><strong>Sina Star Transport</strong></div>
+                            <div>Puchong, Selangor</div>
+                            <div>Attn: Mr Leong</div>
+                            <div>Tel: 0122336290</div>
+                            <div>Email: sstransport688@gmail.com</div>
+                        </div>
+                        <div class="info-right">
+                            <div><strong>Date:</strong> <span id="invDate">________________</span></div>
+                            <div><strong>Invoice No:</strong> <span id="invNo">________________</span></div>
+                        </div>
+                    </div>
 
-        <div class="from-section">
-            <div><strong>From:</strong></div>
-            <div><span id="invSenderName">________________</span></div>
-            <div>IC/Reg: <span id="invSenderIC">________________</span></div>
-            <div>Phone: <span id="invSenderPhone">________________</span></div>
-        </div>
+                    <table class="official-items">
+                        <thead>
+                            <tr>
+                                <th style="width:50px; text-align:center;">No.</th>
+                                <th>Description</th>
+                                <th style="width:70px; text-align:center;">Qty</th>
+                                <th style="width:110px; text-align:right;">Unit Price (RM)</th>
+                                <th style="width:115px; text-align:right;">Total (RM)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="officialItemsBody"></tbody>
+                    </table>
 
-        <div class="footer">
-            System auto-generated, no signature required.
+                    <div class="totals">
+                        Grand Total: RM <span id="officialGrandTotal">0.00</span>
+                    </div>
+
+                    <div class="bank-details">
+                        <div><strong>Payment to:</strong></div>
+                        <div>Bank: <span id="offBankName">________________</span></div>
+                        <div>Account No: <span id="offBankAcc">________________</span></div>
+                    </div>
+
+                    <div class="from-section">
+                        <div><strong>From:</strong></div>
+                        <div><span id="invSenderName">________________</span></div>
+                        <div>IC/Reg: <span id="invSenderIC">________________</span></div>
+                        <div>Phone: <span id="invSenderPhone">________________</span></div>
+                    </div>
+
+                    <div class="footer">
+                        System auto-generated, no signature required.
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
-        // ---------- Invoice number logic (daily reset) ----------
+        // ---------- Safe Storage Helper (prevents errors in restricted modes) ----------
+        const memoryStorage = {};
+        function safeGetStorage(key) {
+            try {
+                return localStorage.getItem(key);
+            } catch (e) {
+                return memoryStorage[key] || null;
+            }
+        }
+        function safeSetStorage(key, value) {
+            try {
+                localStorage.setItem(key, value);
+            } catch (e) {
+                memoryStorage[key] = value;
+            }
+        }
+        function safeRemoveStorage(key) {
+            try {
+                localStorage.removeItem(key);
+            } catch (e) {
+                delete memoryStorage[key];
+            }
+        }
+
+        // ---------- Local Date & Formatting Helpers ----------
+        function getLocalISODate(date = new Date()) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatDisplayDate(isoDateStr) {
+            if (!isoDateStr) return '________________';
+            const parts = isoDateStr.split('-');
+            if (parts.length !== 3) return isoDateStr;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function formatCurrency(amount) {
+            return amount.toLocaleString('en-MY', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // ---------- Invoice Number Logic (Daily Reset in Local Time) ----------
         function getSysInvoiceDateKey() {
             const now = new Date();
-            const d = String(now.getDate()).padStart(2,'0');
-            const m = String(now.getMonth()+1).padStart(2,'0');
+            const d = String(now.getDate()).padStart(2, '0');
+            const m = String(now.getMonth() + 1).padStart(2, '0');
             const y = now.getFullYear();
             return `${d}${m}${y}`;
         }
 
         function getStoredInvoiceCounter() {
             const today = getSysInvoiceDateKey();
-            const storedDate = localStorage.getItem('sysInvoiceDate');
-            const storedCounter = localStorage.getItem('sysInvoiceCounter');
+            const storedDate = safeGetStorage('sysInvoiceDate');
+            const storedCounter = safeGetStorage('sysInvoiceCounter');
             if (storedDate !== today) {
-                localStorage.setItem('sysInvoiceDate', today);
-                localStorage.setItem('sysInvoiceCounter', '1');
+                safeSetStorage('sysInvoiceDate', today);
+                safeSetStorage('sysInvoiceCounter', '1');
                 return 1;
             }
-            return storedCounter ? parseInt(storedCounter) : 1;
+            const parsed = parseInt(storedCounter, 10);
+            return Number.isNaN(parsed) || parsed < 1 ? 1 : parsed;
         }
 
         function incrementAndGetInvoiceCounter() {
             const today = getSysInvoiceDateKey();
             let counter = getStoredInvoiceCounter();
             counter++;
-            localStorage.setItem('sysInvoiceDate', today);
-            localStorage.setItem('sysInvoiceCounter', String(counter));
+            safeSetStorage('sysInvoiceDate', today);
+            safeSetStorage('sysInvoiceCounter', String(counter));
             return counter;
         }
 
         function generateSysInvoiceNo(serial) {
-            const now = new Date();
-            const d = String(now.getDate()).padStart(2,'0');
-            const m = String(now.getMonth()+1).padStart(2,'0');
-            const y = now.getFullYear();
-            return `INV${d}${m}${y}-${String(serial).padStart(3,'0')}`;
+            return `INV${getSysInvoiceDateKey()}-${String(serial).padStart(3, '0')}`;
         }
 
-        // ---------- Item row management ----------
+        // ---------- Sender Profile Persistence ----------
+        const SENDER_FIELDS = [
+            'sysSenderName',
+            'sysSenderIC',
+            'sysSenderPhone',
+            'sysBankName',
+            'sysBankAcc'
+        ];
+
+        function loadSavedSender() {
+            SENDER_FIELDS.forEach(id => {
+                const saved = safeGetStorage('inv_' + id);
+                if (saved) {
+                    document.getElementById(id).value = saved;
+                }
+            });
+        }
+
+        function saveSenderField(id, value) {
+            safeSetStorage('inv_' + id, value);
+        }
+
+        function clearSavedSender() {
+            SENDER_FIELDS.forEach(id => {
+                safeRemoveStorage('inv_' + id);
+                document.getElementById(id).value = '';
+            });
+            updateTotalAndPreview();
+            showStatus('Saved sender information cleared.');
+        }
+
+        function showStatus(msg, isError = false) {
+            const el = document.getElementById('statusMsg');
+            el.style.color = isError ? '#dc3545' : '#198754';
+            el.textContent = msg;
+        }
+
+        // ---------- Item Row Management (Safe DOM Creation) ----------
         function addSysItemRow(desc = '', qty = 1, price = 0) {
             const tbody = document.getElementById('sysItemsBody');
-            const rowIndex = tbody.children.length + 1;
             const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td style="text-align:center;">${rowIndex}</td>
-                <td><input type="text" class="sys-desc" value="${desc}" placeholder="Description"></td>
-                <td><input type="number" class="sys-qty" value="${qty}" min="1" step="1" style="text-align:center;" onchange="updateTotal()"></td>
-                <td><input type="number" class="sys-price" value="${price}" min="0" step="0.01" onchange="updateTotal()"></td>
-                <td style="text-align:right; font-weight:bold;" class="sys-row-total">0.00</td>
-                <td><button style="background:#dc3545; color:white; border:none; padding:2px 8px;" onclick="this.closest('tr').remove(); renumberItems(); updateTotal();">✕</button></td>
-            `;
+
+            // No. cell
+            const tdNo = document.createElement('td');
+            tdNo.style.textAlign = 'center';
+            tdNo.textContent = tbody.children.length + 1;
+
+            // Description cell
+            const tdDesc = document.createElement('td');
+            const inputDesc = document.createElement('input');
+            inputDesc.type = 'text';
+            inputDesc.className = 'sys-desc';
+            inputDesc.placeholder = 'Description';
+            inputDesc.value = desc;
+            inputDesc.addEventListener('input', updateTotalAndPreview);
+            tdDesc.appendChild(inputDesc);
+
+            // Qty cell
+            const tdQty = document.createElement('td');
+            const inputQty = document.createElement('input');
+            inputQty.type = 'number';
+            inputQty.className = 'sys-qty';
+            inputQty.value = qty;
+            inputQty.min = '0';
+            inputQty.step = '1';
+            inputQty.style.textAlign = 'center';
+            inputQty.addEventListener('input', updateTotalAndPreview);
+            tdQty.appendChild(inputQty);
+
+            // Unit Price cell
+            const tdPrice = document.createElement('td');
+            const inputPrice = document.createElement('input');
+            inputPrice.type = 'number';
+            inputPrice.className = 'sys-price';
+            inputPrice.value = price;
+            inputPrice.min = '0';
+            inputPrice.step = '0.01';
+            inputPrice.style.textAlign = 'right';
+            inputPrice.addEventListener('input', updateTotalAndPreview);
+            tdPrice.appendChild(inputPrice);
+
+            // Row Total cell
+            const tdTotal = document.createElement('td');
+            tdTotal.className = 'sys-row-total';
+            tdTotal.style.textAlign = 'right';
+            tdTotal.style.fontWeight = 'bold';
+            tdTotal.textContent = '0.00';
+
+            // Remove button cell
+            const tdAction = document.createElement('td');
+            tdAction.style.textAlign = 'center';
+            const btnRemove = document.createElement('button');
+            btnRemove.type = 'button';
+            btnRemove.className = 'btn-remove';
+            btnRemove.textContent = '✕';
+            btnRemove.title = 'Remove item';
+            btnRemove.addEventListener('click', () => {
+                tr.remove();
+                renumberItems();
+                updateTotalAndPreview();
+            });
+            tdAction.appendChild(btnRemove);
+
+            tr.append(tdNo, tdDesc, tdQty, tdPrice, tdTotal, tdAction);
             tbody.appendChild(tr);
-            updateTotal();
+
             renumberItems();
+            updateTotalAndPreview();
         }
 
         function renumberItems() {
             const rows = document.querySelectorAll('#sysItemsBody tr');
-            rows.forEach((row, idx) => row.cells[0].textContent = idx + 1);
-        }
-
-        function updateTotal() {
-            let grand = 0;
-            document.querySelectorAll('#sysItemsBody tr').forEach(row => {
-                const qty = parseFloat(row.querySelector('.sys-qty')?.value) || 0;
-                const price = parseFloat(row.querySelector('.sys-price')?.value) || 0;
-                const total = qty * price;
-                row.querySelector('.sys-row-total').textContent = total.toFixed(2);
-                grand += total;
+            rows.forEach((row, idx) => {
+                row.cells[0].textContent = idx + 1;
             });
-            document.getElementById('sysGrandTotal').textContent = grand.toFixed(2);
         }
 
-        // ---------- Export PDF using official template ----------
+        // ---------- Real-Time Calculation & Live Preview Sync ----------
+        function updateTotalAndPreview() {
+            // Sync header & footer fields
+            document.getElementById('invSenderName').textContent =
+                document.getElementById('sysSenderName').value.trim() || '________________';
+            document.getElementById('invSenderIC').textContent =
+                document.getElementById('sysSenderIC').value.trim() || '________________';
+            document.getElementById('invSenderPhone').textContent =
+                document.getElementById('sysSenderPhone').value.trim() || '________________';
+            document.getElementById('invDate').textContent =
+                formatDisplayDate(document.getElementById('sysInvDate').value);
+            document.getElementById('invNo').textContent =
+                document.getElementById('sysInvNo').value.trim() || '________________';
+            document.getElementById('offBankName').textContent =
+                document.getElementById('sysBankName').value.trim() || '________________';
+            document.getElementById('offBankAcc').textContent =
+                document.getElementById('sysBankAcc').value.trim() || '________________';
+
+            // Sync items & totals
+            const officialTbody = document.getElementById('officialItemsBody');
+            officialTbody.innerHTML = '';
+
+            let grandTotal = 0;
+            const rows = document.querySelectorAll('#sysItemsBody tr');
+
+            if (rows.length === 0) {
+                const emptyTr = document.createElement('tr');
+                const emptyTd = document.createElement('td');
+                emptyTd.colSpan = 5;
+                emptyTd.style.textAlign = 'center';
+                emptyTd.style.color = '#888';
+                emptyTd.style.fontStyle = 'italic';
+                emptyTd.textContent = 'No items added yet';
+                emptyTr.appendChild(emptyTd);
+                officialTbody.appendChild(emptyTr);
+            } else {
+                rows.forEach((row, idx) => {
+                    const desc = row.querySelector('.sys-desc')?.value || '';
+                    const rawQty = parseFloat(row.querySelector('.sys-qty')?.value);
+                    const rawPrice = parseFloat(row.querySelector('.sys-price')?.value);
+
+                    const qty = Number.isFinite(rawQty) && rawQty >= 0 ? rawQty : 0;
+                    const price = Number.isFinite(rawPrice) && rawPrice >= 0 ? rawPrice : 0;
+                    const total = qty * price;
+                    grandTotal += total;
+
+                    // Update editor row total
+                    row.querySelector('.sys-row-total').textContent = formatCurrency(total);
+
+                    // Create official preview row safely
+                    const offTr = document.createElement('tr');
+
+                    const cNo = document.createElement('td');
+                    cNo.style.textAlign = 'center';
+                    cNo.textContent = idx + 1;
+
+                    const cDesc = document.createElement('td');
+                    cDesc.textContent = desc;
+
+                    const cQty = document.createElement('td');
+                    cQty.style.textAlign = 'center';
+                    cQty.textContent = qty;
+
+                    const cPrice = document.createElement('td');
+                    cPrice.style.textAlign = 'right';
+                    cPrice.textContent = formatCurrency(price);
+
+                    const cTotal = document.createElement('td');
+                    cTotal.style.textAlign = 'right';
+                    cTotal.textContent = formatCurrency(total);
+
+                    offTr.append(cNo, cDesc, cQty, cPrice, cTotal);
+                    officialTbody.appendChild(offTr);
+                });
+            }
+
+            const formattedGrand = formatCurrency(grandTotal);
+            document.getElementById('sysGrandTotal').textContent = formattedGrand;
+            document.getElementById('officialGrandTotal').textContent = formattedGrand;
+        }
+
+        function scrollToPreview() {
+            updateTotalAndPreview();
+            const previewPanel = document.getElementById('previewPanel');
+            previewPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ---------- Export PDF ----------
         function exportPDF() {
+            updateTotalAndPreview();
+
+            const rows = document.querySelectorAll('#sysItemsBody tr');
+            const hasDescription = Array.from(rows).some(
+                row => (row.querySelector('.sys-desc')?.value || '').trim() !== ''
+            );
+
+            if (rows.length === 0 || !hasDescription) {
+                const proceed = confirm('No item descriptions have been entered. Do you still want to export the PDF?');
+                if (!proceed) return;
+            }
+
             const exportBtn = document.getElementById('exportBtn');
             exportBtn.disabled = true;
             exportBtn.textContent = '⏳ Generating...';
+            showStatus('');
 
-            // Populate the official invoice template
-            document.getElementById('invSenderName').textContent = document.getElementById('sysSenderName').value || '________________';
-            document.getElementById('invSenderIC').textContent = document.getElementById('sysSenderIC').value || '________________';
-            document.getElementById('invSenderPhone').textContent = document.getElementById('sysSenderPhone').value || '________________';
-            document.getElementById('invDate').textContent = document.getElementById('sysInvDate').value || '________________';
-            document.getElementById('invNo').textContent = document.getElementById('sysInvNo').value || '________________';
-            document.getElementById('offBankName').textContent = document.getElementById('sysBankName').value || '________________';
-            document.getElementById('offBankAcc').textContent = document.getElementById('sysBankAcc').value || '________________';
-
-            // Build items table
-            const officialTbody = document.getElementById('officialItemsBody');
-            officialTbody.innerHTML = '';
-            let grandTotal = 0;
-            const rows = document.querySelectorAll('#sysItemsBody tr');
-            rows.forEach((row, idx) => {
-                const desc = row.querySelector('.sys-desc')?.value || '';
-                const qty = parseFloat(row.querySelector('.sys-qty')?.value) || 0;
-                const price = parseFloat(row.querySelector('.sys-price')?.value) || 0;
-                const total = qty * price;
-                grandTotal += total;
-
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td style="text-align:center;">${idx + 1}</td>
-                    <td>${desc}</td>
-                    <td style="text-align:center;">${qty}</td>
-                    <td style="text-align:right;">${price.toFixed(2)}</td>
-                    <td style="text-align:right;">${total.toFixed(2)}</td>
-                `;
-                officialTbody.appendChild(tr);
-            });
-            document.getElementById('officialGrandTotal').textContent = grandTotal.toFixed(2);
-
-            // Show template
             const officialDiv = document.getElementById('officialInvoice');
-            officialDiv.style.display = 'block';
+            const rawInvNo = document.getElementById('sysInvNo').value.trim() || 'untitled';
+            const safeFilename = rawInvNo.replace(/[^a-zA-Z0-9_-]/g, '_');
 
             const opt = {
-                margin: [0.5, 0.5, 0.5, 0.5],
-                filename: `SystemInvoice_${document.getElementById('sysInvNo').value || 'untitled'}.pdf`,
+                margin: [0.4, 0.4, 0.4, 0.4],
+                filename: `SystemInvoice_${safeFilename}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: {
                     scale: 2,
                     useCORS: true,
                     logging: false,
-                    width: officialDiv.offsetWidth,   // capture at its natural width
-                    height: officialDiv.offsetHeight
+                    scrollX: 0,
+                    scrollY: 0,
+                    width: officialDiv.offsetWidth
                 },
                 jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
                 pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
             };
 
-            html2pdf().set(opt).from(officialDiv).save().then(() => {
-                const nextSerial = incrementAndGetInvoiceCounter();
-                document.getElementById('sysInvNo').value = generateSysInvoiceNo(nextSerial);
-            }).catch(err => {
-                alert('PDF export failed: ' + err);
-            }).finally(() => {
-                officialDiv.style.display = 'none';
-                exportBtn.disabled = false;
-                exportBtn.textContent = '📄 Export PDF';
-            });
+            html2pdf()
+                .set(opt)
+                .from(officialDiv)
+                .save()
+                .then(() => {
+                    const nextSerial = incrementAndGetInvoiceCounter();
+                    document.getElementById('sysInvNo').value = generateSysInvoiceNo(nextSerial);
+                    updateTotalAndPreview();
+                    showStatus(`PDF exported (${opt.filename}). Invoice No. updated for next entry.`);
+                })
+                .catch(err => {
+                    showStatus('PDF export failed: ' + err, true);
+                })
+                .finally(() => {
+                    exportBtn.disabled = false;
+                    exportBtn.textContent = '📄 Export PDF';
+                });
         }
 
         // ---------- Initialisation ----------
         document.addEventListener('DOMContentLoaded', () => {
+            loadSavedSender();
+
             const dateInput = document.getElementById('sysInvDate');
             if (!dateInput.value) {
-                dateInput.value = new Date().toISOString().split('T')[0];
+                dateInput.value = getLocalISODate();
             }
+
             const invNoInput = document.getElementById('sysInvNo');
             if (!invNoInput.value) {
                 const serial = getStoredInvoiceCounter();
                 invNoInput.value = generateSysInvoiceNo(serial);
             }
+
+            // Bind live updates to all top-level form inputs
+            document.querySelectorAll('.editor-panel input').forEach(input => {
+                input.addEventListener('input', () => {
+                    if (SENDER_FIELDS.includes(input.id)) {
+                        saveSenderField(input.id, input.value);
+                    }
+                    updateTotalAndPreview();
+                });
+            });
+
             addSysItemRow();
         });
     </script>
